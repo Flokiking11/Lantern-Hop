@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ipa:
@@ -24,6 +24,7 @@ jobs:
             ios/main.swift -o "$APP/LanternHop"
           cp ios/Info.plist web/index.html ios/icons/*.png "$APP/"
           plutil -lint "$APP/Info.plist"
+          plutil -replace CFBundleVersion -string "${{ github.run_number }}" "$APP/Info.plist"
           plutil -convert binary1 "$APP/Info.plist"
           printf 'APPL????' > "$APP/PkgInfo"
           file "$APP/LanternHop"
@@ -34,3 +35,12 @@ jobs:
           name: LanternHop-ipa
           path: LanternHop.ipa
           if-no-files-found: error
+
+      - name: Post release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" LanternHop.ipa \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Lantern Hop build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Sign it with your signing service before installing."

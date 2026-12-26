@@ -8,8 +8,8 @@ A small touch-controlled platformer, packaged as an iPhone app.
 
 ## Get the IPA
 
-1. Push to `main`, or open Actions > Build unsigned IPA > Run workflow.
-2. Open the finished run and download `LanternHop-ipa`.
-3. Unzip it to get `LanternHop.ipa`, then sign and install that file with your signing service.
+Every push to `main` builds the app and posts it as a release. The newest one is always at:
+
+https://github.com/Flokiking11/Lantern-Hop/releases/latest/download/LanternHop.ipa
 
 The IPA is unsigned and won't install until it is signed.
