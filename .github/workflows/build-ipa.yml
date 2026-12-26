@@ -1,0 +1,36 @@
+name: Build unsigned IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile and package
+        run: |
+          set -euo pipefail
+          APP=Payload/LanternHop.app
+          mkdir -p "$APP"
+          xcrun -sdk iphoneos swiftc -O -swift-version 5 \
+            -target arm64-apple-ios15.0 \
+            ios/main.swift -o "$APP/LanternHop"
+          cp ios/Info.plist web/index.html ios/icons/*.png "$APP/"
+          plutil -lint "$APP/Info.plist"
+          plutil -convert binary1 "$APP/Info.plist"
+          printf 'APPL????' > "$APP/PkgInfo"
+          file "$APP/LanternHop"
+          zip -qry LanternHop.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LanternHop-ipa
+          path: LanternHop.ipa
+          if-no-files-found: error
